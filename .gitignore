@@ -8,3 +8,4 @@ node_modules/
 /crates/cert-site/web/dist
 /crates/consent-o-tron/web/dist
 .DS_Store
+/crates/consent-registry/target

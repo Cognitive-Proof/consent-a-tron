@@ -8,6 +8,8 @@ publish = false
 
 [workspace]
 members = [".", "crates/demo-common", "crates/cert-site", "crates/consent-o-tron"]
+# Uses crates of Open_Wallet_Tauri, a checkout beside this one, which the images of the other sites don't have.
+exclude = ["crates/consent-registry"]
 
 [dependencies]
 anyhow = "1"
