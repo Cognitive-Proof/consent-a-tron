@@ -1,0 +1,285 @@
+{
+  "_note": "Made by scripts/make-card-vector.mjs. Test data only.",
+  "issuers": [
+    {
+      "@context": [
+        "https://www.w3.org/ns/did/v1",
+        "https://w3id.org/security/multikey/v1",
+        "https://w3id.org/security/jwk/v1"
+      ],
+      "id": "did:web:citizens.utopia-world.dev",
+      "verificationMethod": [
+        {
+          "id": "did:web:citizens.utopia-world.dev#key-1",
+          "type": "Multikey",
+          "controller": "did:web:citizens.utopia-world.dev",
+          "publicKeyMultibase": "zDnaepqnrPyVVWHZDrzi6MkZaTihuwLMeJf7NLZ56snL3mNTD"
+        },
+        {
+          "id": "did:web:citizens.utopia-world.dev#key-1-x509",
+          "type": "JsonWebKey",
+          "controller": "did:web:citizens.utopia-world.dev",
+          "publicKeyJwk": {
+            "kty": "EC",
+            "crv": "P-256",
+            "x": "arLmS1x1qurxrv4MoyrS5apN1np7FmooIYkpt55LCQQ",
+            "y": "toa87gaiv--BZD0AENZ-jUTJdv054zK0KrZji3EJxu0"
+          }
+        }
+      ],
+      "assertionMethod": [
+        "did:web:citizens.utopia-world.dev#key-1",
+        "did:web:citizens.utopia-world.dev#key-1-x509"
+      ]
+    }
+  ],
+  "strangerDidDocument": {
+    "@context": [
+      "https://www.w3.org/ns/did/v1",
+      "https://w3id.org/security/multikey/v1",
+      "https://w3id.org/security/jwk/v1"
+    ],
+    "id": "did:web:cards.example",
+    "verificationMethod": [
+      {
+        "id": "did:web:cards.example#key-1",
+        "type": "Multikey",
+        "controller": "did:web:cards.example",
+        "publicKeyMultibase": "zDnaet9ZSsUVHKVwg8chXMNWsaiMvjg4QKfdQvg6vUyyMHVuN"
+      },
+      {
+        "id": "did:web:cards.example#key-1-x509",
+        "type": "JsonWebKey",
+        "controller": "did:web:cards.example",
+        "publicKeyJwk": {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "m9NB1IHxJyBVDW-qy8YGhxnnTafMSR5GkyMn01-QIw0",
+          "y": "9Cz1IENVKXiMPTjS5btxFwGQHJbzYjnIaeB_TUZTwIM"
+        }
+      }
+    ],
+    "assertionMethod": [
+      "did:web:cards.example#key-1",
+      "did:web:cards.example#key-1-x509"
+    ]
+  },
+  "cards": {
+    "robin": {
+      "holderSeed": 7,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:citizens.utopia-world.dev",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": "2030-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z",
+          "given_name": "Robin",
+          "family_name": "Receiver"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:citizens.utopia-world.dev#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhAVge-_vZpfcYAxWqQK0iEN9hukMye4sIdJkwymdqJ9U-AfZrRvMLBqtPVVfVyCfA_Gux5pA9wMOsZW1AI7_H8QFgjgCQDM37VwJNTp8iHWVFMfnt6DsWjwjDzuQwarukJQpDhK9OCWEACc9WvoGj7jawar9iG8ekM6g3vyUAn4WBovbCiC1IJJ3NF2oioyLBLpxgl6yj_DTwxCLqeCormMMcpvJJyT44iWEAJR9irbSpaYTYp6VXpAppSAfIivpvPG1hvULC598tV-tt9ncsv0vgX2mjQcw-JJnuZhh1O8olM1PJ_gandigCVoQBYIOU3_uL-frCqp56U4kB8LtU6DkQESCrdEJfm9D2gA-d9iwIDBAUGBwgJCgsM"
+        }
+      }
+    },
+    "casey": {
+      "holderSeed": 8,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:citizens.utopia-world.dev",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": "2030-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6Mkfmm57fsb6VL7zVusP8zeA9SYkCKdvUhby2G7Yh8vvQ1P",
+          "given_name": "Casey",
+          "family_name": "Other"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:citizens.utopia-world.dev#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhA1-Bxg0FAKKhG1lKzewmxbgbWDL21Gvtc71FW2zIq59iPWgjvAj3440zy4uGN2c43Mlcwu0xbtgm1QoF9qqMocVgjgCQC3jhiaQ8dzUGdhhy4LmNIIl5LMimydQnQRlJQCGQgwWmCWEDl4wJBnX0NMyiKsJV856dvAPhnoHGgNXHAf3zOoHmbZ0wWXjiQmNCKA0IO_t0CpdZt8uXA4KiBSHIGhYe6ynjXWEAvR61t9Ia5iCLZusiRcHHpd8kBQySVokubu9lfmOJ20_KRYxCFI34fMnpSVGEs1azn1BtlPfplDrWVWlv4DxQIoQBYIM-PfHjuZkVtDNY2G2sl2EK-XCfAP6i4NaD2MqraRQf8iwIDBAUGBwgJCgsM"
+        }
+      }
+    },
+    "expired": {
+      "holderSeed": 7,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:citizens.utopia-world.dev",
+        "validFrom": "2020-01-01T00:00:00Z",
+        "validUntil": "2024-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z",
+          "given_name": "Robin",
+          "family_name": "Receiver"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:citizens.utopia-world.dev#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhAQsyQITiEoWCHdbZaUUofTHlPzhYcIP7-GoucKfec2_ExrXC3l0iC7e5LJJvinVEK1BEvo-b00W_R3F-LfCVqOlgjgCQDdqLL-B9JdQY1Gh_eIyK-Qk0QhQMj9ENFow771GWst4aCWECRzh8qxeHwzBdjJINm-PzRTbj8uAhzPNGCYbDgLwklAZfwQwyJ2fnbMZGwqY5Bp2wcZOJi5ouZI6eZ4H7BwhARWECseOijo2wk1S_HbUVwyzk5viZ2T-WknIqDGIBQjeXVJxLStr-rB1XMMVQOBZmQ24uv8z9n2Z9irWypqm56I0swoQBYIByLxTbsdpS_cu2mjXXrNV3nm--_7SNabmtTiB_WJkZ-iwIDBAUGBwgJCgsM"
+        }
+      }
+    },
+    "nameless": {
+      "holderSeed": 7,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:citizens.utopia-world.dev",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": "2030-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z",
+          "issuing_country": "UT"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:citizens.utopia-world.dev#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhAaWFg2gY9hf4Z5gBxUL2nJBSJN69e-rpyLSKXygkIdFFlFa6pfgP65xJaGZ3mIMsvbHW90OFDMw0Dq3IKTAS_SlgjgCQDbUOgisdiLuDTNjzjfCmeQD9za9HatRT5AUmyu5Um3caBWEDlTf18RjVa2Zxh3vhufDA0YVRRfo5FqA-FhqrJzJ8BzH-pTWQvrOu16jyoNT-gEYbge8g4zxWrBbtgH-CGx2l1oQBYIEJcIPHlfeQh6f-Zuwf0fC6j6Uas61SKBkbg0rN7OkX0iwECAwQFBgcICQoL"
+        }
+      }
+    },
+    "birthDate": {
+      "holderSeed": 7,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:citizens.utopia-world.dev",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": "2030-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z",
+          "given_name": "Robin",
+          "family_name": "Receiver",
+          "birth_date": "1990-05-17"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:citizens.utopia-world.dev#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhAfa4wzAj2jUXyrY1F2igsKVNcG2oCMncTflWjaGwd94WsBgcnaN-w7KQxi6yw5O6z23HAyFqtm7t0poETAcTIQFgjgCQC787m-JmaW2fELUzdzGqWTAwvvSO6qQfo6WcACppO2OWDWECQr095X3Ua58vOLRxpZ28fheynUaU55W6e7VuNF7bFJb-eBSDjT-U1ojXpGjBt3XJDO6yeTI617aEgBzI1GmupWECmDYGTRLR5pP18tVFOgGxKbhrRhI1r3y5fJSjxhT3jrJ8I5Mzg9d2UIgJ5dbdddE9oniejlVs0u1KhjJsTL-gNWEAoESoXwzEx4ONVkC1wDHTBcICYNp-Uk7_UHLdwpyXZheNzk625UzLVwTHWHc7dC0fzHHN6kV5P9iKaDkPnJ564oQBYIMQvTeu-iOrq29mfMXfCcTW7oXar-_BYLoYsk42Bij7BiwMEBQYHCAkKCwwN"
+        }
+      }
+    },
+    "untrustedIssuer": {
+      "holderSeed": 7,
+      "credential": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://citizens.utopia-world.dev/contexts/CitizenCard/v1.jsonld"
+        ],
+        "type": [
+          "VerifiableCredential",
+          "CitizenCardCredential"
+        ],
+        "issuer": "did:web:cards.example",
+        "validFrom": "2026-01-01T00:00:00Z",
+        "validUntil": "2030-12-31T23:59:59Z",
+        "credentialStatus": {
+          "id": "https://citizens.utopia-world.dev/status/1#7",
+          "type": "BitstringStatusListEntry",
+          "statusPurpose": "revocation",
+          "statusListIndex": "7",
+          "statusListCredential": "https://citizens.utopia-world.dev/status/1"
+        },
+        "credentialSubject": {
+          "id": "did:key:z6MkvDqGT54cXesYGvABpF1UapVNwjCqRcafi4Px6Thv5T3Z",
+          "given_name": "Robin",
+          "family_name": "Receiver"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "created": "2026-12-24T04:25:36Z",
+          "verificationMethod": "did:web:cards.example#key-1",
+          "cryptosuite": "ecdsa-sd-2023",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "u2V0BhVhAbVvg5i8J2m7Eoa13L_rnOocxc0V2N1IhcQv4750VRZDPzjYYSMVRlRLpSezmJwSOqmbZSegrieJzNffO4D6talgjgCQCRlW_9gV4g6lVqhbzquEuuedOq0pEQd_j80PN6_K-mcyCWECpHP2fnjmznzbtXcEXPC4oFktM7ForXVcgTqgClXUDZq31MizceuHt-aGiNtugrSCjkYZdNRN-hX17M9fBBhHbWEBthDZVBhOnrS_KuSfeh_F1yzlrcI0MdJa1ciQVmAKzeYyonciQ7asQfq_-u40WAKTEr2Ub-rIRs_R7HyPoPc4coQBYIPDTcv33q_9tJwfPkCxPctAUTEBhHNIEVnP3kg7WYCYMiwIDBAUGBwgJCgsM"
+        }
+      }
+    }
+  }
+}

@@ -15,6 +15,54 @@ A test implementation of a CAWG consent assertion (`cawg.consent`) that embeds a
   - the participant's key must also be the signer of a `cawg.identity` assertion that lists `cawg.consent` in its referenced assertions.
 - **Issuer trust comes from TRQP.** The credential names a governance framework. The verifier asks that framework's trust registry whether the issuer was authorized to issue this credential type when the credential was signed. The verifier trusts only a configured framework, never the registry a credential points to.
 
+## Several people, one file
+
+The library can also make and check consents from a sender and any number of receivers ([src/contract.rs](src/contract.rs), [src/identity.rs](src/identity.rs)). The [Consent Registry](#consent-registry) does this with real wallets; the demo sites below it don't.
+
+| Contract ([contracts](contracts)) | Who consents | The file can be finished when |
+|---|---|---|
+| `be-in-media` | each receiver, to the sender | at least one receiver has signed |
+| `creative-commons` | the sender, and any other rights holders | the sender has signed, if they say they are the only rights holder; otherwise one more |
+| `on-website` | the sender for their work, and any receivers who are in it | the sender has signed |
+
+- **One credential per person**, issued by the sender, so one person declining or withdrawing leaves the others' consent standing.
+- **Only the sender signs a `cawg.identity` assertion.** A receiver's own proof says who they are, in `signerIdentity`: the certificate chain for the proof's key (`x509`), or an identity card bound to that key (`credential`, a W3C credential with an `ecdsa-sd-2023` proof). It is one of the proof options, so the proof covers it.
+- **Receivers are named by an opaque registry URL**, not by email. Today's CAWG certificates still contain their holder's email, so a receiver who signs with one publishes it. That is to change: see [docs/certificate-contents.md](docs/certificate-contents.md). A card shows the name only, but its key and status index are the same in every file it signs.
+- **The verifier trusts** the CAWG root for certificates and only the card issuers it is given (`verify --card-issuers`). It checks each certificate and card as of the proof's `created` time, which is the signer's word. It doesn't check their revocation, and says so.
+
+`cargo test --test multi_party` signs one photo with a certificate and an identity card, then tries what must be refused. The cards in [tests/vectors/citizen-cards.json](tests/vectors/citizen-cards.json) come from Utopia World's own kit ([scripts/make-card-vector.mjs](scripts/make-card-vector.mjs)).
+
+## Consent Registry
+
+[crates/consent-registry](crates/consent-registry/src/lib.rs) (port 4006) is a site for all of the above. The sender signs in with their wallet, uploads a JPEG, picks a contract and names people by email. Their wallet signs one consent per person, and each person gets a private link.
+
+| They sign with | What goes into the file | Checked by |
+|---|---|---|
+| A CAWG certificate | their signature and certificate chain | anyone |
+| A W3C identity card | their signature and the card, showing the name only | anyone who trusts the card's issuer |
+| A mobile document (mDoc) | the registry's signature, and no name | the registry, whose word it is |
+
+The sender confirms that each name is who they asked, or asks again with a new link. Then their wallet signs the file's `cawg.identity` assertion over `cawg.consent` (every confirmed consent) and `cawg.registry` (a link to the public record). The record at `/m/<id>` says which consents still stand, as a page or as JSON that the registry signs. It names nobody. Consents can be withdrawn with the key or document that gave them, except Creative Commons licenses.
+
+Wallets are asked by QR code: over DIDComm with [CAWG Sign-off](https://github.com/Cognitive-Proof/did-com-o-tron/blob/main/docs/protocols/cawg-signoff-1.0.md) (modes `identify`, `cosign` and `direct`), and for a mobile document over OpenID4VP with `transaction_data`.
+
+**It is a crate of its own**, outside the workspace, as it needs the checkout `../Open_Wallet_Tauri` ([didcomm-tauri-wallet](https://github.com/Cognitive-Proof/didcomm-tauri-wallet), branch `main`) beside this one. To run it, make the keys once with `scripts/make-pki.sh` and `scripts/make-registry-cert.sh`, then `cargo run` in its folder.
+
+| Variable | For |
+|---|---|
+| `CONSENT_REGISTRY_URL` | its public address |
+| `CONSENT_REGISTRY_RECORDS_URL` | the address that files point to, if another; always `https` |
+| `CARD_ISSUERS`, `CARD_TYPE` | whose identity cards are accepted |
+| `MDOC_ISSUER_CA`, `MDOC_TYPE`, `MDOC_NAMESPACE` | the mobile documents accepted; without `MDOC_ISSUER_CA`, none |
+
+`scripts/test-registry.sh` tests it with real wallets, `ca-example-cawg` and Utopia World's card issuer. It sends no email.
+
+**Not there yet:**
+- Mobile documents: their issuer must allow the registry's two transaction types (consent and withdrawal), and the registry keeps the result of its check, not the document's signed answer.
+- It doesn't check whether an identity card was revoked.
+- Sign-ins and QR codes are in memory, so it runs as one instance. The number of open codes is limited for everyone together, so put a rate limit per visitor in front of it.
+- JPEG only.
+
 ## Demo sites
 
 Four sites show the flow with real people.

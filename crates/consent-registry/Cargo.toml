@@ -1,0 +1,46 @@
+[package]
+name = "consent-registry"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "A consent registry: people sign W3C consent credentials for a file, which go into it, and can be withdrawn here"
+license = "Apache-2.0 OR MIT"
+
+# Its own workspace: see `exclude` in the root Cargo.toml.
+[workspace]
+
+[dependencies]
+cawg-consent-test = { path = "../.." }
+demo-common = { path = "../demo-common" }
+owt-agent = { path = "../../../Open_Wallet_Tauri/crates/owt-agent" }
+owt-didcomm = { path = "../../../Open_Wallet_Tauri/crates/owt-didcomm" }
+owt-vc = { path = "../../../Open_Wallet_Tauri/crates/owt-vc" }
+owt-verifier = { path = "../../../Open_Wallet_Tauri/crates/owt-verifier" }
+anyhow = "1"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["multipart"] }
+base64 = "0.22"
+c2pa = { version = "0.92.2", features = ["file_io"] }
+c2pa_cbor = "0.78"
+c2pa_raw_crypto = { version = "0.3.0", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ciborium = "0.2"
+coset = "0.4"
+ed25519-dalek = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_json_canonicalizer = "0.3"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+owt-holder = { path = "../../../Open_Wallet_Tauri/crates/owt-holder" }
+owt-issuer = { path = "../../../Open_Wallet_Tauri/crates/owt-issuer" }
+rcgen = "0.14"
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "cookies"] }
+tempfile = "3"

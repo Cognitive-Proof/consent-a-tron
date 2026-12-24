@@ -1,0 +1,27 @@
+{
+  "id": "creative-commons",
+  "version": 1,
+  "title": "Creative Commons license",
+  "statement": "I consent to license this media under Creative Commons.",
+  "sender": "asset",
+  "receiver": "asset",
+  "minReceivers": 0,
+  "withdrawable": false,
+  "terms": [
+    {
+      "name": "license",
+      "label": "License",
+      "type": "select",
+      "options": ["CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-ND-4.0", "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-NC-ND-4.0", "CC0-1.0"],
+      "required": true
+    },
+    {
+      "name": "rightsHolders",
+      "label": "Are you the only rights holder?",
+      "type": "select",
+      "options": ["sole", "joint"],
+      "required": true
+    },
+    { "name": "attribution", "label": "Credit as", "type": "text" }
+  ]
+}
