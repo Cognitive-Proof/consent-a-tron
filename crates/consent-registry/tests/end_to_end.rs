@@ -34,7 +34,7 @@ fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 fn wallet_repo() -> PathBuf {
-    repo().join("../Open_Wallet_Tauri-consent")
+    repo().join("../Open_Wallet_Tauri")
 }
 
 struct World {

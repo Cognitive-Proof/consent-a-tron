@@ -46,7 +46,7 @@ The sender confirms that each name is who they asked, or asks again with a new l
 
 Wallets are asked by QR code: over DIDComm with [CAWG Sign-off](https://github.com/Cognitive-Proof/did-com-o-tron/blob/main/docs/protocols/cawg-signoff-1.0.md) (modes `identify`, `cosign` and `direct`), and for a mobile document over OpenID4VP with `transaction_data`.
 
-**It is a crate of its own**, outside the workspace, as it needs the checkout `../Open_Wallet_Tauri-consent` (branch `consent-cosign` of Open_Wallet_Tauri) beside this one. To run it, make the keys once with `scripts/make-pki.sh` and `scripts/make-registry-cert.sh`, then `cargo run` in its folder.
+**It is a crate of its own**, outside the workspace, as it needs the checkout `../Open_Wallet_Tauri` ([didcomm-tauri-wallet](https://github.com/Cognitive-Proof/didcomm-tauri-wallet), branch `main`) beside this one. To run it, make the keys once with `scripts/make-pki.sh` and `scripts/make-registry-cert.sh`, then `cargo run` in its folder.
 
 | Variable | For |
 |---|---|

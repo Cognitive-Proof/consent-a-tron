@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests crates/consent-registry with real wallets, a real CA and Utopia World's card issuer. Needs
-# Docker, Node, and beside this checkout: ca-example-cawg, Open_Wallet_Tauri-consent and Utopia World's
+# Docker, Node, and beside this checkout: ca-example-cawg, Open_Wallet_Tauri and Utopia World's
 # repositories (utopia-didcomm-kit built). Sends no email, and uses a database of its own.
 set -euo pipefail
 cd "$(dirname "$0")/.."
