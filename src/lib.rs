@@ -7,6 +7,8 @@
 //! - a mock TRQP authorization query
 //! - schema validation of the credential
 
+pub mod contract;
+pub mod identity;
 pub mod verify;
 
 use std::path::Path;
@@ -112,6 +114,12 @@ fn proof_config(unsecured: &Value, proof: &Map<String, Value>) -> Value {
 
 /// Adds one `eddsa-jcs-2022` proof to the credential's proof set.
 pub fn add_proof(doc: &mut Value, key: &SigningKey, created: &str) -> Result<()> {
+    add_proof_as(doc, key, created, None)
+}
+
+/// Adds a proof that says who made it: `signer_identity` comes from
+/// [`identity::x509_identity`] or [`identity::card_identity`], and the proof covers it.
+pub fn add_proof_as(doc: &mut Value, key: &SigningKey, created: &str, signer_identity: Option<Value>) -> Result<()> {
     let unsecured = unsecured(doc)?;
     let mut proof = Map::new();
     proof.insert("type".into(), json!("DataIntegrityProof"));
@@ -119,6 +127,9 @@ pub fn add_proof(doc: &mut Value, key: &SigningKey, created: &str) -> Result<()>
     proof.insert("created".into(), json!(created));
     proof.insert("verificationMethod".into(), json!(did_key_vm(&key.verifying_key())));
     proof.insert("proofPurpose".into(), json!("assertionMethod"));
+    if let Some(identity) = signer_identity {
+        proof.insert("signerIdentity".into(), identity);
+    }
 
     let sig = key.sign(&hash_data(&proof_config(&unsecured, &proof), &unsecured)?);
     proof.insert("proofValue".into(), json!(format!("z{}", bs58::encode(sig.to_bytes()).into_string())));
@@ -132,6 +143,9 @@ pub fn add_proof(doc: &mut Value, key: &SigningKey, created: &str) -> Result<()>
 pub struct ProofResult {
     pub verification_method: String,
     pub valid: bool,
+    pub created: String,
+    /// Who the proof says made it ([`identity::check_signer`] checks that).
+    pub signer_identity: Option<Value>,
 }
 
 /// Verifies every proof in the credential's proof set.
@@ -148,7 +162,8 @@ pub fn verify_proofs(doc: &Value) -> Result<Vec<ProofResult>> {
             let p = p.as_object().ok_or_else(|| anyhow!("proof is not an object"))?;
             let vm = p.get("verificationMethod").and_then(Value::as_str).unwrap_or_default().to_string();
             let valid = verify_one(&unsecured, p, &vm).unwrap_or(false);
-            Ok(ProofResult { verification_method: vm, valid })
+            let created = p.get("created").and_then(Value::as_str).unwrap_or_default().to_string();
+            Ok(ProofResult { verification_method: vm, valid, created, signer_identity: p.get("signerIdentity").cloned() })
         })
         .collect()
 }

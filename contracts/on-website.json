@@ -1,0 +1,11 @@
+{
+  "id": "on-website",
+  "version": 1,
+  "title": "On the website",
+  "statement": "I consent for this media to be on the website.",
+  "sender": "asset",
+  "receiver": "identity",
+  "minReceivers": 0,
+  "withdrawable": true,
+  "terms": [{ "name": "website", "label": "Website address", "type": "url", "required": true }]
+}

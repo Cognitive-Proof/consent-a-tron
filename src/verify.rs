@@ -9,7 +9,10 @@ use c2pa::{settings::Settings, Context, Reader};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::*;
+use crate::{
+    identity::{check_signer, time, CardIssuer, Signer},
+    *,
+};
 
 const CODE: &str = "cawg.consent.credential";
 
@@ -27,6 +30,8 @@ pub struct Inputs {
     pub status_list: Option<Value>,
     /// A revealed private agreement (`{ salt, agreement }`), for disputes.
     pub agreement: Option<Value>,
+    /// Issuers of identity cards this verifier trusts to name people.
+    pub card_issuers: Vec<CardIssuer>,
 }
 
 /// One TRQP authorization question.
@@ -68,6 +73,8 @@ pub struct CredentialReport {
     /// `identity` (consent to use a person) or `asset` (a rights holder's license).
     pub consent_domain: String,
     pub public_terms: Value,
+    /// Who the participant is, when their own proof says so.
+    pub signer: Option<Signer>,
     pub outcomes: Vec<Outcome>,
     pub valid: bool,
 }
@@ -110,7 +117,7 @@ pub fn verify_asset(root: &std::path::Path, format: &str, asset: &[u8], inputs: 
 
     let mut reports = Vec::new();
     for credential in &credentials {
-        let outcomes = check_credential(root, store, &identities, credential, inputs)?;
+        let (outcomes, signer) = check_credential(root, store, &identities, credential, inputs)?;
         let str_of = |v: &Value| v.as_str().unwrap_or_default().to_string();
         reports.push(CredentialReport {
             id: str_of(&credential["id"]),
@@ -119,6 +126,7 @@ pub fn verify_asset(root: &std::path::Path, format: &str, asset: &[u8], inputs: 
             valid_from: str_of(&credential["validFrom"]),
             consent_domain: str_of(&credential["credentialSubject"]["consentDomain"]),
             public_terms: credential["credentialSubject"]["consent"].clone(),
+            signer,
             valid: outcomes.iter().all(|o| o.pass),
             outcomes,
         });
@@ -146,7 +154,7 @@ fn check_credential(
     identities: &[Identity],
     credential: &Value,
     inputs: &Inputs,
-) -> Result<Vec<Outcome>> {
+) -> Result<(Vec<Outcome>, Option<Signer>)> {
     let mut out = Vec::new();
     let issuer = credential["issuer"].as_str().unwrap_or_default();
     let subject = credential["credentialSubject"]["id"].as_str().unwrap_or_default();
@@ -197,6 +205,9 @@ fn check_credential(
         None => resolve_did_key(subject).is_ok_and(|k| k.to_bytes() == cert.ed25519_key),
     };
     let matched = identities.iter().find(|id| id.signer.as_ref().is_some_and(subject_matches));
+    // Otherwise the participant's own proof has to say who they are.
+    let others: Vec<&ProofResult> = proofs.iter().filter(|p| did_of_vm(&p.verification_method) != issuer).collect();
+    let mut signer = None;
     match matched {
         Some(id) => {
             let key = id.signer.as_ref().map(|c| c.ed25519_key).unwrap_or_default();
@@ -214,6 +225,17 @@ fn check_credential(
                 outcome("participant_match", true, format!("{subject} signed {}", id.label))
             } else {
                 outcome("identity_invalid", false, format!("{} matches {subject} but failed validation", id.label))
+            });
+        }
+        None if subject.starts_with("https://") || others.iter().any(|p| p.signer_identity.is_some()) => {
+            signer = check_participant(root, credential, subject, &others, inputs, &mut out)?;
+            // Nobody but the sender signs for the file as a whole, so the
+            // issuer must be the one whose identity assertion covers it.
+            let sender = resolve_did_key(issuer).ok().map(|k| k.to_bytes());
+            out.push(match identities.iter().find(|id| id.signer.as_ref().is_some_and(|c| Some(c.ed25519_key) == sender)) {
+                Some(id) if id.valid => outcome("sender_match", true, format!("the issuer signed {}", id.label)),
+                Some(id) => outcome("identity_invalid", false, format!("{} is the issuer's but failed validation", id.label)),
+                None => outcome("sender_mismatch", false, format!("no cawg.identity referencing cawg.consent is signed by the issuer {issuer}")),
             });
         }
         None => {
@@ -244,6 +266,11 @@ fn check_credential(
     // Without a status entry, consent can't be withdrawn, so there is
     // nothing to check online or off.
     out.push(match (&inputs.status_list, &inputs.trqp) {
+        _ if credential.get("credentialStatus").is_none() && credential["credentialSubject"]["consentRecord"]["id"].is_string() => outcome(
+            "record_unchecked",
+            true,
+            format!("consent as signed; whether it was withdrawn since is at {}", credential["credentialSubject"]["consentRecord"]["id"].as_str().unwrap_or_default()),
+        ),
         _ if credential.get("credentialStatus").is_none() => outcome("not_withdrawable", true, "no status list entry: this consent can't be withdrawn"),
         (Some(list), Some(trqp)) => check_status(list, trqp, credential)?,
         _ => outcome(
@@ -255,7 +282,67 @@ fn check_credential(
     if let Some(revealed) = &inputs.agreement {
         out.push(check_agreement(revealed, credential)?);
     }
-    Ok(out)
+    Ok((out, signer))
+}
+
+/// A participant identified by their own proof: exactly one proof besides the
+/// issuer's, whose certificate or identity card is good and is for its key.
+fn check_participant(
+    root: &std::path::Path,
+    credential: &Value,
+    subject: &str,
+    others: &[&ProofResult],
+    inputs: &Inputs,
+    out: &mut Vec<Outcome>,
+) -> Result<Option<Signer>> {
+    let proof = match others {
+        [] => {
+            out.push(outcome("participant_proof_missing", false, format!("only the issuer signed; {subject} did not")));
+            return Ok(None);
+        }
+        [proof] => proof,
+        _ => {
+            out.push(outcome("participant_ambiguous", false, format!("{} proofs besides the issuer's: which is {subject}'s?", others.len())));
+            return Ok(None);
+        }
+    };
+    if !proof.valid {
+        out.push(outcome("participant_proof_missing", false, format!("the participant's proof does not verify, so {subject} did not sign this")));
+        return Ok(None);
+    }
+    out.push(outcome("participant_proof_present", true, "one proof besides the issuer's"));
+    let Some(identity) = &proof.signer_identity else {
+        out.push(outcome("participant_unidentified", false, format!("the proof does not say who {subject} is")));
+        return Ok(None);
+    };
+
+    // `created` is the signer's word, but it can't be before they were asked or after now.
+    let asked = time(credential["validFrom"].as_str().unwrap_or_default());
+    let created = time(&proof.created);
+    let plausible = matches!((&asked, &created), (Ok(asked), Ok(created)) if asked <= created && *created <= chrono::Utc::now() + chrono::Duration::minutes(5));
+    if !plausible {
+        out.push(outcome("participant_untrusted", false, format!("the proof's date, `{}`, can't be right", proof.created)));
+        return Ok(None);
+    }
+    let signer = match check_signer(identity, &proof.verification_method, &proof.created, &pki(root, "cawg-root.pem")?, &inputs.card_issuers) {
+        Ok(signer) => signer,
+        Err(e) => {
+            out.push(outcome("participant_untrusted", false, format!("{e:#}")));
+            return Ok(None);
+        }
+    };
+    let is_subject = match subject.strip_prefix("mailto:") {
+        Some(email) => signer.emails.iter().any(|e| e.eq_ignore_ascii_case(email)),
+        None if subject.starts_with("did:") => did_of_vm(&proof.verification_method) == subject,
+        // An opaque registry URL says nothing about who it is.
+        None => true,
+    };
+    if !is_subject {
+        out.push(outcome("participant_mismatch", false, format!("{} signed, who is not {subject}", signer.name)));
+        return Ok(None);
+    }
+    out.push(outcome("participant_match", true, format!("{} signed, vouched for by {} (revocation not checked)", signer.name, signer.vouched_by)));
+    Ok(Some(signer))
 }
 
 /// TRQP: was the issuer authorized under the trusted governance framework to

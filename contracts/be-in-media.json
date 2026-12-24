@@ -1,0 +1,10 @@
+{
+  "id": "be-in-media",
+  "version": 1,
+  "title": "Be in this media",
+  "statement": "I consent to be in this media.",
+  "receiver": "identity",
+  "minReceivers": 1,
+  "withdrawable": true,
+  "terms": []
+}

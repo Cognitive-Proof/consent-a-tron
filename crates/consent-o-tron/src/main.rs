@@ -1081,6 +1081,7 @@ async fn verify_inputs(app: &App, offline: bool, agreement: Option<Value>) -> Ap
         trusted_authority: Some(registry_authority()),
         status_list: Some(signed_status_list(app).await?),
         agreement,
+        ..Default::default()
     })
 }
 

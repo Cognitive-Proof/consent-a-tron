@@ -26,3 +26,17 @@ serde_json = "1"
 serde_json_canonicalizer = "0.3"
 sha2 = "0.10"
 x509-parser = { version = "0.17", features = ["verify"] }
+# ecdsa-sd-2023, for identity cards. Pinned to the commit Open Wallet Tauri uses:
+# the last release fails to check some selectively disclosed credentials.
+ssi-data-integrity = { git = "https://github.com/spruceid/ssi", rev = "b97f88d", default-features = false, features = ["w3c", "secp256r1"] }
+ssi-verification-methods = { git = "https://github.com/spruceid/ssi", rev = "b97f88d", default-features = false, features = ["secp256r1"] }
+ssi-json-ld = { git = "https://github.com/spruceid/ssi", rev = "b97f88d" }
+ssi-claims-core = { git = "https://github.com/spruceid/ssi", rev = "b97f88d" }
+json-syntax = { version = "0.12", features = ["serde"] }
+iref = "3"
+futures-executor = "0.3"
+
+[dev-dependencies]
+c2pa_raw_crypto = { version = "0.3.0", default-features = false }
+rcgen = "0.14"
+tempfile = "3"

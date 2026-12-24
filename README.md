@@ -15,6 +15,23 @@ A test implementation of a CAWG consent assertion (`cawg.consent`) that embeds a
   - the participant's key must also be the signer of a `cawg.identity` assertion that lists `cawg.consent` in its referenced assertions.
 - **Issuer trust comes from TRQP.** The credential names a governance framework. The verifier asks that framework's trust registry whether the issuer was authorized to issue this credential type when the credential was signed. The verifier trusts only a configured framework, never the registry a credential points to.
 
+## Several people, one file
+
+The library can also make and check consents from a sender and any number of receivers ([src/contract.rs](src/contract.rs), [src/identity.rs](src/identity.rs)). The demo sites don't use this yet.
+
+| Contract ([contracts](contracts)) | Who consents | The file can be finished when |
+|---|---|---|
+| `be-in-media` | each receiver, to the sender | at least one receiver has signed |
+| `creative-commons` | the sender, and any other rights holders | the sender has signed, if they say they are the only rights holder; otherwise one more |
+| `on-website` | the sender for their work, and any receivers who are in it | the sender has signed |
+
+- **One credential per person**, issued by the sender, so one person declining or withdrawing leaves the others' consent standing.
+- **Only the sender signs a `cawg.identity` assertion.** A receiver's own proof says who they are, in `signerIdentity`: the certificate chain for the proof's key (`x509`), or an identity card bound to that key (`credential`, a W3C credential with an `ecdsa-sd-2023` proof). It is one of the proof options, so the proof covers it.
+- **Receivers are named by an opaque registry URL**, not by email. Today's CAWG certificates still contain their holder's email, so a receiver who signs with one publishes it. That is to change: see [docs/certificate-contents.md](docs/certificate-contents.md). A card shows the name only, but its key and status index are the same in every file it signs.
+- **The verifier trusts** the CAWG root for certificates and only the card issuers it is given (`verify --card-issuers`). It checks each certificate and card as of the proof's `created` time, which is the signer's word. It doesn't check their revocation, and says so.
+
+`cargo test --test multi_party` signs one photo with a certificate and an identity card, then tries what must be refused. The cards in [tests/vectors/citizen-cards.json](tests/vectors/citizen-cards.json) come from Utopia World's own kit ([scripts/make-card-vector.mjs](scripts/make-card-vector.mjs)).
+
 ## Demo sites
 
 Four sites show the flow with real people.
